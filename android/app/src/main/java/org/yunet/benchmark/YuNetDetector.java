@@ -18,7 +18,7 @@ import org.opencv.core.Mat;
 import org.opencv.core.Size;
 import org.opencv.imgproc.Imgproc;
 
-final class YuNetDetector implements AutoCloseable {
+final class YuNetDetector implements Detector {
     private static final int PIXELS = SIZE * SIZE;
     private static final Size TARGET = new Size(SIZE, SIZE);
     private final ByteBuffer storage = directBuffer(3 * PIXELS);
@@ -101,7 +101,8 @@ final class YuNetDetector implements AutoCloseable {
         }
     }
 
-    Sample run(Mat image) throws OrtException {
+    @Override
+    public Sample run(Mat image) throws OrtException {
         long start = System.nanoTime();
         preprocess(image);
         long prepared = System.nanoTime();
@@ -124,19 +125,5 @@ final class YuNetDetector implements AutoCloseable {
             input.close();
         }
         session.close();
-    }
-
-    static final class Sample {
-        final long preprocessNs;
-        final long inferenceNs;
-        final long postprocessNs;
-        final List<float[]> boxes;
-
-        Sample(long preprocessNs, long inferenceNs, long postprocessNs, List<float[]> boxes) {
-            this.preprocessNs = preprocessNs;
-            this.inferenceNs = inferenceNs;
-            this.postprocessNs = postprocessNs;
-            this.boxes = boxes;
-        }
     }
 }

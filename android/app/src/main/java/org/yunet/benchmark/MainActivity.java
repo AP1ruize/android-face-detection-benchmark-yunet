@@ -132,7 +132,8 @@ public final class MainActivity extends Activity {
             throw new IllegalArgumentException("Expected warmup 0–100 and rounds 1–1000");
         }
         if (!mode.equals("java") && !mode.equals("native")
-                && !mode.equals("java2x") && !mode.equals("native2x")) {
+                && !mode.equals("java2x") && !mode.equals("native2x")
+                && !mode.equals("cv") && !mode.equals("control")) {
             throw new IllegalArgumentException("Unknown mode: " + mode);
         }
         if (mode.startsWith("native") && !BuildConfig.WITH_NATIVE) {
@@ -148,24 +149,30 @@ public final class MainActivity extends Activity {
             if (mode.endsWith("2x") && (image.cols() != 640 || image.rows() != 640)) {
                 throw new IllegalArgumentException("2× modes require a 640×640 image");
             }
-            List<YuNetDetector.Sample> samples = new ArrayList<>(rounds);
-            File model = inputFile(modelName);
+            boolean control = mode.equals("control");
+            List<Detector.Sample> samples = new ArrayList<>(rounds);
+            File model = control ? null : inputFile(modelName);
             JSONObject memory = new JSONObject().put("baseline", memorySnapshot());
             long start = System.nanoTime();
             long loadNs;
-            try (YuNetDetector detector = new YuNetDetector(model, mode)) {
-                loadNs = System.nanoTime() - start;
+            try (Detector detector = control ? null : createDetector(model, mode)) {
+                loadNs = control ? 0 : System.nanoTime() - start;
                 memory.put("loaded", memorySnapshot());
-                for (int i = 0; i < warmup; i++) {
-                    detector.run(image);
-                }
-                for (int i = 0; i < rounds; i++) {
-                    samples.add(detector.run(image));
+                if (control) {
+                    warmup = 0;
+                    rounds = 0;
+                } else {
+                    for (int i = 0; i < warmup; i++) {
+                        detector.run(image);
+                    }
+                    for (int i = 0; i < rounds; i++) {
+                        samples.add(detector.run(image));
+                    }
                 }
                 memory.put("after", memorySnapshot());
             }
             JSONArray results = new JSONArray();
-            for (YuNetDetector.Sample sample : samples) {
+            for (Detector.Sample sample : samples) {
                 JSONArray boxes = new JSONArray();
                 for (float[] box : sample.boxes) {
                     boxes.put(new JSONArray(box));
@@ -178,13 +185,20 @@ public final class MainActivity extends Activity {
                         .put("boxes", boxes));
             }
             return new JSONObject().put("status", "complete").put("mode", mode)
-                    .put("model", modelName).put("input", inputName)
+                    .put("model", control ? JSONObject.NULL : modelName).put("input", inputName)
                     .put("width", image.cols()).put("height", image.rows())
                     .put("warmup", warmup).put("rounds", rounds)
                     .put("load_ns", loadNs).put("memory", memory).put("samples", results);
         } finally {
             image.release();
         }
+    }
+
+    private static Detector createDetector(File model, String mode) throws Exception {
+        if (mode.equals("cv")) {
+            return new OpenCvDetector(model);
+        }
+        return new YuNetDetector(model, mode);
     }
 
     private static JSONObject memorySnapshot() throws JSONException {
