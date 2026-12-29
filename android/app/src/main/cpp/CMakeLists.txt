@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(yunet_preprocess LANGUAGES CXX)
+find_package(OpenCV REQUIRED COMPONENTS opencv_java4)
+add_library(yunet_preprocess SHARED native_preprocessor.cpp pack.cpp)
+target_compile_features(yunet_preprocess PRIVATE cxx_std_17)
+target_link_libraries(yunet_preprocess PRIVATE OpenCV::opencv_java4)
