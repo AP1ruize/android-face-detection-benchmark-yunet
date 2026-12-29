@@ -1,0 +1,5 @@
+numpy>=1.24,<3
+opencv-python-headless>=4.8,<5
+onnx>=1.16,<2
+onnxruntime>=1.18,<2
+onnxconverter-common>=1.14,<2
