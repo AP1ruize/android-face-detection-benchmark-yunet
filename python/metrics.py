@@ -7,10 +7,10 @@ def iou(a, b):
     return intersection / union if union else 0.0
 
 def match(predictions, ground_truth, threshold=0.5):
-    """Greedily match predictions in confidence order to unmatched ground truths."""
+    """Match xywh predictions by descending score; unscored boxes retain input order."""
     unmatched = set(range(len(ground_truth)))
     tp = 0
-    for box in predictions:
+    for box in sorted(predictions, key=lambda item: item[4] if len(item) > 4 else 0.0, reverse=True):
         if not unmatched:
             break
         best = max(sorted(unmatched), key=lambda i: iou(box, ground_truth[i]))

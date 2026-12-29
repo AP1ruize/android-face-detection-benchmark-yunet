@@ -13,6 +13,10 @@ class GeometryTest(unittest.TestCase):
         self.assertEqual(match([[0, 0, 10, 10], [0, 0, 10, 10]], [[0, 0, 10, 10]]), (1, 1, 0))
         self.assertEqual(match([], [[0, 0, 1, 1]]), (0, 0, 1))
 
+    def test_matching_sorts_confidence(self):
+        predictions = [[3, 0, 10, 10, 0.2], [0, 0, 10, 10, 0.9]]
+        ground_truth = [[0, 0, 10, 10], [6, 0, 10, 10]]
+        self.assertEqual(match(predictions, ground_truth), (2, 0, 0))
     def test_decoder_and_nms(self):
         outputs = {}
         for stride in (8, 16, 32):
