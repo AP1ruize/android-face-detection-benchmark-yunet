@@ -28,3 +28,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Build and runtime dependencies
+
+- [OpenCV](https://github.com/opencv/opencv/blob/4.12.0/LICENSE) and [Gradle](https://github.com/gradle/gradle/blob/v8.9.0/LICENSE) use Apache-2.0. The Gradle wrapper is included for reproducible builds.
+- [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/v1.23.2/LICENSE) uses MIT. See the [third-party notices](https://github.com/microsoft/onnxruntime/blob/v1.23.2/ThirdPartyNotices.txt) for bundled dependencies.
+- The Python environment resolves additional packages from requirements.txt. Refer to the installed distributions for their individual license files.
+
+Before distributing an APK, review and include the applicable notices for its resolved native and Java dependencies.
