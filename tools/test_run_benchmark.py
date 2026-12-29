@@ -72,6 +72,30 @@ class RunnerTests(unittest.TestCase):
                 runner.main()
             self.assertIsNone(json.loads(output.read_text(encoding="utf-8"))["host_input"]["model_sha256"])
 
+    def test_optional_thermal_numeric_only_and_unavailable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "result.json"
+            counts = {"battery": 0, "thermalservice": 0}
+            def fake_run(command, **kwargs):
+                if "dumpsys" in command:
+                    service = command[-1]
+                    counts[service] += 1
+                    if counts[service] == 2 and service == "battery":
+                        raise subprocess.TimeoutExpired(command, 10)
+                    if counts[service] == 2:
+                        return subprocess.CompletedProcess(command, 1, b"private data", b"denied")
+                    content = b"temperature: 315\nserial: private\n" if service == "battery" else b"Thermal Status: 2\nprivate sensor names"
+                    return subprocess.CompletedProcess(command, 0, content, b"")
+                result = b'{"status":"complete","mode":"control"}' if "exec-out" in command else b""
+                return subprocess.CompletedProcess(command, 0, result, b"")
+            arguments = ["runner", "--serial", "s", "--mode", "control", "--thermal", "--output", str(output)]
+            with patch.object(sys, "argv", arguments), patch.object(runner.subprocess, "run", side_effect=fake_run), contextlib.redirect_stdout(io.StringIO()):
+                runner.main()
+            result = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(result["thermal"], {"before": {"battery_c": 31.5, "thermal_status": 2},
+                                                  "after": {"battery_c": None, "thermal_status": None}})
+            self.assertNotIn("private", output.read_text(encoding="utf-8"))
+
     def test_wrong_mode_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "result.json"

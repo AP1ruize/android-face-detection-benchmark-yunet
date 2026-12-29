@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -24,6 +25,7 @@ def main():
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--rounds", type=int, default=20)
     parser.add_argument("--timeout", type=float, default=180)
+    parser.add_argument("--thermal", action="store_true", help="sample battery temperature and Android thermal status before and after")
     parser.add_argument("--output", type=Path, required=True, help="new result JSON path")
     args = parser.parse_args()
     if args.warmup < 0 or args.rounds < 1 or not math.isfinite(args.timeout) or args.timeout <= 0:
@@ -56,6 +58,18 @@ def main():
         if not digest or digest[0].lower() != hashlib.sha256(data).hexdigest():
             raise RuntimeError(f"SHA-256 mismatch after transferring {filename}")
 
+    def thermal_sample():
+        def read_dump(service):
+            try:
+                result = adb("shell", "dumpsys", service, check=False, timeout=10)
+                return result.stdout.decode("utf-8", errors="replace") if result.returncode == 0 else ""
+            except (OSError, subprocess.TimeoutExpired):
+                return ""
+        battery = re.search(r"^\s*temperature:\s*(-?\d+)\s*$", read_dump("battery"), re.MULTILINE | re.IGNORECASE)
+        status = re.search(r"\bThermal Status:\s*(\d+)\b", read_dump("thermalservice"), re.IGNORECASE)
+        return {"battery_c": int(battery.group(1)) / 10.0 if battery else None,
+                "thermal_status": int(status.group(1)) if status else None}
+
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "run-as", PACKAGE, "mkdir", "-p", "files")
     adb("shell", "run-as", PACKAGE, "rm", "-f", "files/result.json")
@@ -65,6 +79,7 @@ def main():
     if input_data is not None:
         input_name = "input" + args.input.suffix.lower()
         copy_private(input_data, input_name)
+    thermal_before = thermal_sample() if args.thermal else None
     launch = adb("shell", "am", "start", "-n", ACTIVITY, "--es", "mode", args.mode,
                  "--ei", "warmup", str(args.warmup), "--ei", "rounds", str(args.rounds),
                  "--es", "model", "yunet.onnx", "--es", "input", input_name)
@@ -87,6 +102,8 @@ def main():
                     "input_sha256": hashlib.sha256(input_data).hexdigest() if input_data is not None else None,
                     "input_kind": "file" if input_data is not None else "synthetic",
                 }
+                if args.thermal:
+                    result["thermal"] = {"before": thermal_before, "after": thermal_sample()}
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 with args.output.open("x", encoding="utf-8") as file:
                     json.dump(result, file, ensure_ascii=False, indent=2, allow_nan=False)
