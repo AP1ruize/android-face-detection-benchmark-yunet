@@ -10,4 +10,6 @@ final class NativePreprocessor {
     private NativePreprocessor() {}
 
     static native void pack(long matAddress, ByteBuffer destination, int width, int height);
+
+    static native void downsample2x(long matAddress, ByteBuffer destination, int width, int height);
 }

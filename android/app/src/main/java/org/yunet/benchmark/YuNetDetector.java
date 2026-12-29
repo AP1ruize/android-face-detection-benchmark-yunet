@@ -27,12 +27,14 @@ final class YuNetDetector implements AutoCloseable {
     private final Map<String, OnnxTensor> outputs = new LinkedHashMap<>();
     private final Map<String, FloatBuffer> outputData = new LinkedHashMap<>();
     private final byte[] interleaved;
+    private final boolean downsample2x;
     private final OrtSession session;
     private OnnxTensor input;
     private Map<String, OnnxTensor> inputs;
 
     YuNetDetector(File model, String mode) throws OrtException {
-        interleaved = mode.equals("java") ? new byte[3 * PIXELS] : null;
+        interleaved = mode.startsWith("java") ? new byte[3 * PIXELS] : null;
+        downsample2x = mode.endsWith("2x");
         OrtEnvironment env = OrtEnvironment.getEnvironment();
         try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
             options.setIntraOpNumThreads(1);
@@ -78,7 +80,12 @@ final class YuNetDetector implements AutoCloseable {
     }
 
     private void preprocess(Mat image) {
-        Imgproc.resize(image, resized, TARGET, 0, 0, Imgproc.INTER_LINEAR);
+        if (downsample2x && interleaved == null) {
+            NativePreprocessor.downsample2x(image.getNativeObjAddr(), storage, image.cols(), image.rows());
+            return;
+        }
+        int interpolation = downsample2x ? Imgproc.INTER_AREA : Imgproc.INTER_LINEAR;
+        Imgproc.resize(image, resized, TARGET, 0, 0, interpolation);
         if (interleaved == null) {
             NativePreprocessor.pack(resized.getNativeObjAddr(), storage, SIZE, SIZE);
             return;

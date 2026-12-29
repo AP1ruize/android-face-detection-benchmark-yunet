@@ -131,10 +131,11 @@ public final class MainActivity extends Activity {
         if (warmup < 0 || warmup > 100 || rounds < 1 || rounds > 1000) {
             throw new IllegalArgumentException("Expected warmup 0–100 and rounds 1–1000");
         }
-        if (!mode.equals("java") && !mode.equals("native")) {
+        if (!mode.equals("java") && !mode.equals("native")
+                && !mode.equals("java2x") && !mode.equals("native2x")) {
             throw new IllegalArgumentException("Unknown mode: " + mode);
         }
-        if (mode.equals("native") && !BuildConfig.WITH_NATIVE) {
+        if (mode.startsWith("native") && !BuildConfig.WITH_NATIVE) {
             throw new IllegalArgumentException("Build with -PwithNative=true for native mode");
         }
         String inputName = extra(intent, "input", "synthetic");
@@ -144,6 +145,9 @@ public final class MainActivity extends Activity {
         OrtEnvironment.getEnvironment();
         Mat image = loadImage(inputName);
         try {
+            if (mode.endsWith("2x") && (image.cols() != 640 || image.rows() != 640)) {
+                throw new IllegalArgumentException("2× modes require a 640×640 image");
+            }
             List<YuNetDetector.Sample> samples = new ArrayList<>(rounds);
             File model = inputFile(modelName);
             JSONObject memory = new JSONObject().put("baseline", memorySnapshot());
