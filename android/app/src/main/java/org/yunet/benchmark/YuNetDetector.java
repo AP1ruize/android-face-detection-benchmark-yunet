@@ -10,6 +10,8 @@ import java.io.File;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -113,6 +115,19 @@ final class YuNetDetector implements Detector {
         List<float[]> boxes = YuNetDecoder.decode(outputData, image.cols(), image.rows());
         long end = System.nanoTime();
         return new Sample(prepared - start, inferred - prepared, end - inferred, boxes);
+    }
+
+    String inputTensorSha256() throws NoSuchAlgorithmException {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        ByteBuffer bytes = storage.asReadOnlyBuffer();
+        bytes.clear();
+        digest.update(bytes);
+        StringBuilder hex = new StringBuilder(64);
+        for (byte value : digest.digest()) {
+            hex.append(Character.forDigit((value & 0xff) >>> 4, 16));
+            hex.append(Character.forDigit(value & 0x0f, 16));
+        }
+        return hex.toString();
     }
 
     @Override

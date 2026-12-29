@@ -41,3 +41,17 @@ The activity `org.yunet.benchmark/.MainActivity` accepts string extras `mode`, `
 `load_ns` measures detector construction with the runtime libraries already initialized. Each sample's `total_ns` covers preprocessing, inference and postprocessing. It excludes image decoding, model loading, warmup and report serialization. For `cv`, `inference_ns` covers the full FaceDetectorYN call, including internal preprocessing and NMS. Compare end-to-end totals across runtimes. Use warmup before interpreting native timings because the JNI library loads on first use.
 
 Memory snapshots report process PSS in KiB, Java heap usage and native heap allocation in bytes. The app samples after input loading, after detector construction and after the measured loop with the detector still live. These are point-in-time readings. The control reports the same snapshots with zero measured rounds and an empty samples array. Use a fresh process for each mode to limit carryover from previous runs.
+
+ONNX Runtime modes report `input_tensor_sha256` for the final measured input. The app hashes the contiguous little-endian float32 NCHW bytes after the last memory snapshot. Compare against the same decoded BGR image on desktop using OpenCV linear interpolation for `java` and `native`, or area interpolation for `java2x` and `native2x`.
+
+```python
+import hashlib
+import cv2
+import numpy as np
+
+resized = cv2.resize(bgr, (320, 320), interpolation=cv2.INTER_LINEAR)
+tensor = np.ascontiguousarray(resized.transpose(2, 0, 1)[None], dtype="<f4")
+print(hashlib.sha256(tensor.tobytes()).hexdigest())
+```
+
+A matching digest establishes byte-for-byte input agreement for that image. Compare detector outputs separately.

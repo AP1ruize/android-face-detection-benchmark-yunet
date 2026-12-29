@@ -155,6 +155,7 @@ public final class MainActivity extends Activity {
             JSONObject memory = new JSONObject().put("baseline", memorySnapshot());
             long start = System.nanoTime();
             long loadNs;
+            String inputTensorSha256 = null;
             try (Detector detector = control ? null : createDetector(model, mode)) {
                 loadNs = control ? 0 : System.nanoTime() - start;
                 memory.put("loaded", memorySnapshot());
@@ -170,6 +171,9 @@ public final class MainActivity extends Activity {
                     }
                 }
                 memory.put("after", memorySnapshot());
+                if (detector instanceof YuNetDetector ort) {
+                    inputTensorSha256 = ort.inputTensorSha256();
+                }
             }
             JSONArray results = new JSONArray();
             for (Detector.Sample sample : samples) {
@@ -184,11 +188,15 @@ public final class MainActivity extends Activity {
                         .put("total_ns", sample.preprocessNs + sample.inferenceNs + sample.postprocessNs)
                         .put("boxes", boxes));
             }
-            return new JSONObject().put("status", "complete").put("mode", mode)
+            JSONObject report = new JSONObject().put("status", "complete").put("mode", mode)
                     .put("model", control ? JSONObject.NULL : modelName).put("input", inputName)
                     .put("width", image.cols()).put("height", image.rows())
                     .put("warmup", warmup).put("rounds", rounds)
                     .put("load_ns", loadNs).put("memory", memory).put("samples", results);
+            if (inputTensorSha256 != null) {
+                report.put("input_tensor_sha256", inputTensorSha256);
+            }
+            return report;
         } finally {
             image.release();
         }
