@@ -18,6 +18,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from calibration_inputs import EXTENSIONS, fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = 'https://open-images-dataset.s3.amazonaws.com/validation/{}.jpg'
@@ -62,6 +63,8 @@ def download(row, args, budget):
     dest = args.images / (image_id + '.jpg')
     if valid_jpeg(dest):
         return image_id, None
+    if dest.exists():
+        return image_id, f'existing invalid file preserved: {dest}'
     url = URL.format(image_id)
     error = None
     for attempt in range(args.retries + 1):
@@ -102,6 +105,7 @@ def main(argv=None):
     parser.add_argument('--images', type=Path, default=ROOT / 'data/oi/images')
     parser.add_argument('--calibration', type=Path, default=ROOT / 'data/oi/calibration')
     parser.add_argument('--selected', type=Path, default=ROOT / 'data/oi/selected.json')
+    parser.add_argument('--fingerprints', type=Path, default=ROOT / 'data/oi/calibration-fingerprints.json')
     parser.add_argument('--ledger', type=Path, default=ROOT / 'data/oi/download-ledger.json')
     parser.add_argument('--budget-bytes', type=int, default=850000000)
     parser.add_argument('--workers', type=int, default=16)
@@ -151,16 +155,26 @@ def main(argv=None):
         hashes[digest] = row
     args.calibration.mkdir(parents=True, exist_ok=True)
     expected_calibration = {row['id'] + '.jpg' for row in rows if row['split'] == 'calibration'}
-    extra = [p.name for p in args.calibration.iterdir() if p.is_file() and p.suffix.lower() in ('.jpg', '.jpeg') and p.name not in expected_calibration]
+    extra = [p.name for p in args.calibration.iterdir() if p.is_file() and p.suffix.lower() in EXTENSIONS and p.name not in expected_calibration]
     if extra:
         raise ValueError(f'Calibration directory has unexpected images; use a clean directory: {extra[:5]}')
     for row in rows:
         if row['split'] == 'calibration':
             source = args.images / (row['id'] + '.jpg')
             dest = args.calibration / source.name
-            if not dest.exists() or source.read_bytes() != dest.read_bytes():
-                shutil.copyfile(source, dest)
+            if dest.exists() and source.read_bytes() != dest.read_bytes():
+                raise ValueError(f'Existing calibration image differs; use a clean directory: {dest}')
+            if not dest.exists():
+                tmp = dest.with_name(dest.name + '.part')
+                try:
+                    shutil.copyfile(source, tmp)
+                    os.replace(tmp, dest)
+                finally:
+                    tmp.unlink(missing_ok=True)
     args.selected.parent.mkdir(parents=True, exist_ok=True)
+    fingerprints = fingerprint(rows, args.images)
+    args.fingerprints.parent.mkdir(parents=True, exist_ok=True)
+    save_json(args.fingerprints, fingerprints)
     save_json(args.selected, rows)
     print(f'Complete: {len(rows)} images, {budget.state["reserved_bytes"]} body bytes reserved; {args.selected}')
     return 0
