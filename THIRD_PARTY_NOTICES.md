@@ -29,6 +29,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Evaluation data and local artifacts
+
+See the [dataset guide](datasets/README.md) for WIDER FACE and Open Images sources, attribution and usage conditions. The project license grants no additional rights to images, annotations or third-party weights. Keep converted models, raw predictions and any test APK containing local assets out of public releases.
+
 ## Build and runtime dependencies
 
 - [OpenCV](https://github.com/opencv/opencv/blob/4.12.0/LICENSE) and [Gradle](https://github.com/gradle/gradle/blob/v8.9.0/LICENSE) use Apache-2.0. The Gradle wrapper is included for reproducible builds.
