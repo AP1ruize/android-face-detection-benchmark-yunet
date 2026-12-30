@@ -116,3 +116,16 @@ def test_offline_missing_image_never_calls_network(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_openimages.urllib.request, "urlopen", lambda *a, **k: pytest.fail("network access"))
     result = fetch_openimages.download({"id": "missing"}, SimpleNamespace(images=tmp_path, offline=True), None)
     assert "missing image in offline mode" in result[1]
+
+
+def test_prepare_model_exclusive_atomic_output(tmp_path, monkeypatch):
+    import prepare_model
+    target = tmp_path / "model.onnx"
+    monkeypatch.setattr(prepare_model.onnx, "save", lambda model, path: Path(path).write_bytes(b"new"))
+    target.write_bytes(b"old")
+    with pytest.raises(FileExistsError):
+        prepare_model.publish(object(), target)
+    assert target.read_bytes() == b"old"
+    target.unlink()
+    prepare_model.publish(object(), target)
+    assert target.read_bytes() == b"new"
