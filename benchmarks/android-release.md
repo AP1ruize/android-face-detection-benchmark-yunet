@@ -30,8 +30,8 @@ $serial = (adb get-serialno).Trim()
 Push-Location android
 .\gradlew.bat :app:assembleRelease -PwithNative=true "-PsmokeAssetDir=$assets"
 Pop-Location
-adb -s $serial install android/app/build/localtest/outputs/apk/release/app-release.apk
+adb -s $serial install android/app/build/localtest/outputs/apk/release/local-only-do-not-distribute.apk
 python tools/run_release.py --serial $serial --asset-dir data/smoke --mode native --warmup 10 --rounds 50 --thermal --output runs/release-native1.json
 ```
 
-Repeat for the other modes with distinct output names. After testing, remove only the dedicated package with `adb -s $serial uninstall org.yunet.benchmark.localtest`. The opt-in APK contains a third-party image and model. Keep it local. Ordinary builds omit both assets.
+Repeat for the other modes with distinct output names. After testing, remove only the dedicated package with `adb -s $serial uninstall org.yunet.benchmark.localtest`. The opt-in APK is named `local-only-do-not-distribute.apk` because it contains a third-party image and model. Keep it local. Ordinary builds omit both assets.

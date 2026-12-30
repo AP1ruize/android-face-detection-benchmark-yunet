@@ -48,6 +48,11 @@ android {
 
     if (smokeDir != null) {
         sourceSets.release.assets.setSrcDirs([smokeDir])
+        applicationVariants.all { variant ->
+            if (variant.buildType.name == 'release') {
+                variant.outputs.all { outputFileName = 'local-only-do-not-distribute.apk' }
+            }
+        }
         buildTypes.release {
             applicationIdSuffix '.localtest'
             signingConfig signingConfigs.debug
