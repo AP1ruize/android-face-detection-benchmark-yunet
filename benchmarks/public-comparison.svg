@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="880" viewBox="0 0 1080 880" role="img" aria-labelledby="title desc">
+<title id="title">YuNet face detection by square input size</title>
+<desc id="desc">WIDER FACE Hard AP and Open Images box recall for four configurations. The bottom panel shows WIDER Hard AP differences from ORT FP32 in percentage points.</desc>
+<rect width="1080" height="880" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="36" y="46" font-size="30" fill="#18283c" text-anchor="start" font-weight="700">YuNet face detection by input size</text>
+<text x="36" y="76" font-size="17" fill="#506076" text-anchor="start" font-weight="400">Desktop CPU  /  Square inputs in pixels  /  16 configurations per validation set</text>
+<text x="36" y="128" font-size="22" fill="#18283c" text-anchor="start" font-weight="700">WIDER FACE · Hard AP</text>
+<text x="36" y="155" font-size="15" fill="#506076" text-anchor="start" font-weight="400">3,226 images · Average precision across score thresholds</text>
+<text x="84" y="370.0" font-size="15" fill="#506076" text-anchor="end" font-weight="400">30%</text>
+<line x1="96" y1="365.00" x2="512" y2="365.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="84" y="326.0" font-size="15" fill="#506076" text-anchor="end" font-weight="400">40%</text>
+<line x1="96" y1="321.00" x2="512" y2="321.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="84" y="282.0" font-size="15" fill="#506076" text-anchor="end" font-weight="400">50%</text>
+<line x1="96" y1="277.00" x2="512" y2="277.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="84" y="238.0" font-size="15" fill="#506076" text-anchor="end" font-weight="400">60%</text>
+<line x1="96" y1="233.00" x2="512" y2="233.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="84" y="194.0" font-size="15" fill="#506076" text-anchor="end" font-weight="400">70%</text>
+<line x1="96" y1="189.00" x2="512" y2="189.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="128" y="393" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">320</text>
+<text x="246" y="393" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">384</text>
+<text x="364" y="393" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">480</text>
+<text x="482" y="393" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">640</text>
+<polyline points="107,350.55 225,321.14 343,281.73 461,232.23" fill="none" stroke="#006d69" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="107" cy="350.55" r="5" fill="#006d69"/>
+<circle cx="225" cy="321.14" r="5" fill="#006d69"/>
+<circle cx="343" cy="281.73" r="5" fill="#006d69"/>
+<circle cx="461" cy="232.23" r="5" fill="#006d69"/>
+<polyline points="121,351.12 239,321.41 357,282.04 475,232.73" fill="none" stroke="#204f9f" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="116" y="346.12" width="10" height="10" fill="#204f9f"/>
+<rect x="234" y="316.41" width="10" height="10" fill="#204f9f"/>
+<rect x="352" y="277.04" width="10" height="10" fill="#204f9f"/>
+<rect x="470" y="227.73" width="10" height="10" fill="#204f9f"/>
+<polyline points="135,351.13 253,321.47 371,282.02 489,232.71" fill="none" stroke="#8050a0" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="135,345.13 141,351.13 135,357.13 129,351.13" fill="#8050a0"/>
+<polygon points="253,315.47 259,321.47 253,327.47 247,321.47" fill="#8050a0"/>
+<polygon points="371,276.02 377,282.02 371,288.02 365,282.02" fill="#8050a0"/>
+<polygon points="489,226.71 495,232.71 489,238.71 483,232.71" fill="#8050a0"/>
+<polyline points="149,352.12 267,322.34 385,283.60 503,234.36" fill="none" stroke="#b34a19" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="149,346.12 155,357.12 143,357.12" fill="#b34a19"/>
+<polygon points="267,316.34 273,327.34 261,327.34" fill="#b34a19"/>
+<polygon points="385,277.60 391,288.60 379,288.60" fill="#b34a19"/>
+<polygon points="503,228.36 509,239.36 497,239.36" fill="#b34a19"/>
+<text x="36" y="427" font-size="15" fill="#506076" text-anchor="start" font-weight="600">Input (px)</text>
+<text x="186" y="427" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">320</text>
+<text x="282" y="427" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">384</text>
+<text x="378" y="427" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">480</text>
+<text x="474" y="427" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">640</text>
+<line x1="36" y1="438.00" x2="508" y2="438.00" stroke="#d8e0e8" stroke-width="1"/>
+<circle cx="42" cy="458.00" r="5" fill="#006d69"/>
+<text x="55" y="463" font-size="15" fill="#006d69" text-anchor="start" font-weight="600">OpenCV</text>
+<text x="186" y="463" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">33.28%</text>
+<text x="282" y="463" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">39.97%</text>
+<text x="378" y="463" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">48.92%</text>
+<text x="474" y="463" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">60.18%</text>
+<rect x="37" y="483.00" width="10" height="10" fill="#204f9f"/>
+<text x="55" y="493" font-size="15" fill="#204f9f" text-anchor="start" font-weight="600">ORT FP32</text>
+<text x="186" y="493" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">33.16%</text>
+<text x="282" y="493" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">39.91%</text>
+<text x="378" y="493" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">48.85%</text>
+<text x="474" y="493" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">60.06%</text>
+<polygon points="42,512.00 48,518.00 42,524.00 36,518.00" fill="#8050a0"/>
+<text x="55" y="523" font-size="15" fill="#8050a0" text-anchor="start" font-weight="600">ORT FP16</text>
+<text x="186" y="523" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">33.15%</text>
+<text x="282" y="523" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">39.89%</text>
+<text x="378" y="523" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">48.86%</text>
+<text x="474" y="523" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">60.07%</text>
+<polygon points="42,542.00 48,553.00 36,553.00" fill="#b34a19"/>
+<text x="55" y="553" font-size="15" fill="#b34a19" text-anchor="start" font-weight="600">ORT INT8</text>
+<text x="186" y="553" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">32.93%</text>
+<text x="282" y="553" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">39.70%</text>
+<text x="378" y="553" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">48.50%</text>
+<text x="474" y="553" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">59.69%</text>
+<text x="568" y="128" font-size="22" fill="#18283c" text-anchor="start" font-weight="700">Open Images V7 · Box recall</text>
+<text x="568" y="155" font-size="15" fill="#506076" text-anchor="start" font-weight="400">1,300 images · Score ≥ 0.90 · IoU ≥ 0.50</text>
+<text x="616" y="370.0" font-size="15" fill="#506076" text-anchor="end" font-weight="400">25%</text>
+<line x1="628" y1="365.00" x2="1044" y2="365.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="616" y="311.3333333333333" font-size="15" fill="#506076" text-anchor="end" font-weight="400">30%</text>
+<line x1="628" y1="306.33" x2="1044" y2="306.33" stroke="#d8e0e8" stroke-width="1"/>
+<text x="616" y="252.66666666666669" font-size="15" fill="#506076" text-anchor="end" font-weight="400">35%</text>
+<line x1="628" y1="247.67" x2="1044" y2="247.67" stroke="#d8e0e8" stroke-width="1"/>
+<text x="616" y="194.0" font-size="15" fill="#506076" text-anchor="end" font-weight="400">40%</text>
+<line x1="628" y1="189.00" x2="1044" y2="189.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="660" y="393" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">320</text>
+<text x="778" y="393" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">384</text>
+<text x="896" y="393" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">480</text>
+<text x="1014" y="393" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">640</text>
+<polyline points="639,344.52 757,295.92 875,252.87 993,232.05" fill="none" stroke="#006d69" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="639" cy="344.52" r="5" fill="#006d69"/>
+<circle cx="757" cy="295.92" r="5" fill="#006d69"/>
+<circle cx="875" cy="252.87" r="5" fill="#006d69"/>
+<circle cx="993" cy="232.05" r="5" fill="#006d69"/>
+<polyline points="653,344.52 771,295.92 889,252.87 1007,232.05" fill="none" stroke="#204f9f" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="648" y="339.52" width="10" height="10" fill="#204f9f"/>
+<rect x="766" y="290.92" width="10" height="10" fill="#204f9f"/>
+<rect x="884" y="247.87" width="10" height="10" fill="#204f9f"/>
+<rect x="1002" y="227.05" width="10" height="10" fill="#204f9f"/>
+<polyline points="667,343.13 785,295.92 903,252.87 1021,232.05" fill="none" stroke="#8050a0" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="667,337.13 673,343.13 667,349.13 661,343.13" fill="#8050a0"/>
+<polygon points="785,289.92 791,295.92 785,301.92 779,295.92" fill="#8050a0"/>
+<polygon points="903,246.87 909,252.87 903,258.87 897,252.87" fill="#8050a0"/>
+<polygon points="1021,226.05 1027,232.05 1021,238.05 1015,232.05" fill="#8050a0"/>
+<polyline points="681,345.91 799,291.75 917,248.71 1035,227.88" fill="none" stroke="#b34a19" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="681,339.91 687,350.91 675,350.91" fill="#b34a19"/>
+<polygon points="799,285.75 805,296.75 793,296.75" fill="#b34a19"/>
+<polygon points="917,242.71 923,253.71 911,253.71" fill="#b34a19"/>
+<polygon points="1035,221.88 1041,232.88 1029,232.88" fill="#b34a19"/>
+<text x="568" y="427" font-size="15" fill="#506076" text-anchor="start" font-weight="600">Input (px)</text>
+<text x="718" y="427" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">320</text>
+<text x="814" y="427" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">384</text>
+<text x="910" y="427" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">480</text>
+<text x="1006" y="427" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">640</text>
+<line x1="568" y1="438.00" x2="1040" y2="438.00" stroke="#d8e0e8" stroke-width="1"/>
+<circle cx="574" cy="458.00" r="5" fill="#006d69"/>
+<text x="587" y="463" font-size="15" fill="#006d69" text-anchor="start" font-weight="600">OpenCV</text>
+<text x="718" y="463" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">26.75%</text>
+<text x="814" y="463" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">30.89%</text>
+<text x="910" y="463" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">34.56%</text>
+<text x="1006" y="463" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">36.33%</text>
+<rect x="569" y="483.00" width="10" height="10" fill="#204f9f"/>
+<text x="587" y="493" font-size="15" fill="#204f9f" text-anchor="start" font-weight="600">ORT FP32</text>
+<text x="718" y="493" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">26.75%</text>
+<text x="814" y="493" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">30.89%</text>
+<text x="910" y="493" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">34.56%</text>
+<text x="1006" y="493" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">36.33%</text>
+<polygon points="574,512.00 580,518.00 574,524.00 568,518.00" fill="#8050a0"/>
+<text x="587" y="523" font-size="15" fill="#8050a0" text-anchor="start" font-weight="600">ORT FP16</text>
+<text x="718" y="523" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">26.86%</text>
+<text x="814" y="523" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">30.89%</text>
+<text x="910" y="523" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">34.56%</text>
+<text x="1006" y="523" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">36.33%</text>
+<polygon points="574,542.00 580,553.00 568,553.00" fill="#b34a19"/>
+<text x="587" y="553" font-size="15" fill="#b34a19" text-anchor="start" font-weight="600">ORT INT8</text>
+<text x="718" y="553" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">26.63%</text>
+<text x="814" y="553" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">31.24%</text>
+<text x="910" y="553" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">34.91%</text>
+<text x="1006" y="553" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">36.69%</text>
+<line x1="36" y1="573.00" x2="1044" y2="573.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="36" y="612" font-size="22" fill="#18283c" text-anchor="start" font-weight="700">WIDER Hard AP change vs ORT FP32</text>
+<text x="36" y="638" font-size="16" fill="#506076" text-anchor="start" font-weight="400">Percentage points at the same input size</text>
+<text x="84" y="841.0" font-size="15" fill="#506076" text-anchor="end" font-weight="400">-0.4</text>
+<line x1="96" y1="836.00" x2="512" y2="836.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="84" y="805.8" font-size="15" fill="#506076" text-anchor="end" font-weight="400">-0.3</text>
+<line x1="96" y1="800.80" x2="512" y2="800.80" stroke="#d8e0e8" stroke-width="1"/>
+<text x="84" y="770.6" font-size="15" fill="#506076" text-anchor="end" font-weight="400">-0.2</text>
+<line x1="96" y1="765.60" x2="512" y2="765.60" stroke="#d8e0e8" stroke-width="1"/>
+<text x="84" y="735.4" font-size="15" fill="#506076" text-anchor="end" font-weight="400">-0.1</text>
+<line x1="96" y1="730.40" x2="512" y2="730.40" stroke="#d8e0e8" stroke-width="1"/>
+<text x="84" y="700.2" font-size="15" fill="#506076" text-anchor="end" font-weight="400">0</text>
+<line x1="96" y1="695.20" x2="512" y2="695.20" stroke="#8292a5" stroke-width="2"/>
+<text x="84" y="665.0" font-size="15" fill="#506076" text-anchor="end" font-weight="400">0.1</text>
+<line x1="96" y1="660.00" x2="512" y2="660.00" stroke="#d8e0e8" stroke-width="1"/>
+<text x="128" y="864" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">320</text>
+<text x="246" y="864" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">384</text>
+<text x="364" y="864" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">480</text>
+<text x="482" y="864" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">640</text>
+<polyline points="122,696.02 240,700.10 358,693.21 476,693.58" fill="none" stroke="#8050a0" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="122,690.02 128,696.02 122,702.02 116,696.02" fill="#8050a0"/>
+<polygon points="240,694.10 246,700.10 240,706.10 234,700.10" fill="#8050a0"/>
+<polygon points="358,687.21 364,693.21 358,699.21 352,693.21" fill="#8050a0"/>
+<polygon points="476,687.58 482,693.58 476,699.58 470,693.58" fill="#8050a0"/>
+<polyline points="134,775.28 252,769.15 370,819.61 488,825.28" fill="none" stroke="#b34a19" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="134,769.28 140,780.28 128,780.28" fill="#b34a19"/>
+<polygon points="252,763.15 258,774.15 246,774.15" fill="#b34a19"/>
+<polygon points="370,813.61 376,824.61 364,824.61" fill="#b34a19"/>
+<polygon points="488,819.28 494,830.28 482,830.28" fill="#b34a19"/>
+<text x="568" y="696" font-size="15" fill="#506076" text-anchor="start" font-weight="600">Input (px)</text>
+<text x="718" y="696" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">320</text>
+<text x="814" y="696" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">384</text>
+<text x="910" y="696" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">480</text>
+<text x="1006" y="696" font-size="15" fill="#506076" text-anchor="middle" font-weight="600">640</text>
+<line x1="568" y1="707.00" x2="1040" y2="707.00" stroke="#d8e0e8" stroke-width="1"/>
+<polygon points="574,721.00 580,727.00 574,733.00 568,727.00" fill="#8050a0"/>
+<text x="587" y="732" font-size="15" fill="#8050a0" text-anchor="start" font-weight="600">ORT FP16</text>
+<text x="718" y="732" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">-0.002</text>
+<text x="814" y="732" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">-0.014</text>
+<text x="910" y="732" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">+0.006</text>
+<text x="1006" y="732" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">+0.005</text>
+<polygon points="574,751.00 580,762.00 568,762.00" fill="#b34a19"/>
+<text x="587" y="762" font-size="15" fill="#b34a19" text-anchor="start" font-weight="600">ORT INT8</text>
+<text x="718" y="762" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">-0.228</text>
+<text x="814" y="762" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">-0.210</text>
+<text x="910" y="762" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">-0.353</text>
+<text x="1006" y="762" font-size="15" fill="#18283c" text-anchor="middle" font-weight="400">-0.370</text>
+<text x="568" y="798" font-size="15" fill="#506076" text-anchor="start" font-weight="400">Positive values indicate higher AP than ORT FP32.</text>
+<text x="568" y="826" font-size="15" fill="#506076" text-anchor="start" font-weight="400">The two datasets use different protocols and metrics.</text>
+<text x="568" y="850" font-size="15" fill="#506076" text-anchor="start" font-weight="400">Compare configurations within each panel.</text>
+</g></svg>
