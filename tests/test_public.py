@@ -1,6 +1,4 @@
 import importlib.util
-import json
-import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -45,12 +43,6 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual((group['tp'], group['fp'], group['fn']), (1, 0, 0))
         self.assertEqual(group['mean_inference_ms'], 10)
 
-    def test_resume_discards_partial_final_record(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / 'r.jsonl'
-            path.write_bytes(b'{"id":"a"}\n{"id":')
-            self.assertEqual(e.completed(path), [{'id': 'a'}])
-            self.assertEqual(path.read_bytes(), b'{"id":"a"}\n')
 
 if __name__ == '__main__':
     unittest.main()

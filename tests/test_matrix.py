@@ -22,6 +22,9 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(len(set(names)), 32)
         self.assertIn('wider-cv-320', names)
         self.assertIn('oi-int8-640', names)
+        for kind, cmd in actions:
+            if kind == 'evaluate' and cmd[2] == 'wider':
+                self.assertEqual(Path(cmd[cmd.index('--annotations') + 1]), m.ROOT / 'data/wider/eval_tools.zip')
 
     def test_dry_run_does_not_execute_or_check_data(self):
         with patch.object(m, 'check_wider') as check, patch.object(m.subprocess, 'run') as run, patch('builtins.print'):

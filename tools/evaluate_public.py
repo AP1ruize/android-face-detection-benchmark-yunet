@@ -3,6 +3,7 @@ import argparse
 import concurrent.futures
 import hashlib
 import json
+import re
 import sys
 import threading
 import time
@@ -14,8 +15,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'python'))
+sys.path.insert(0, str(ROOT / 'tools'))
 from inference import OpenCVDetector, ORTDetector
 from metrics import match as counts
+from run_manifest import atomic_json, manifest, predictions
 
 cv2.setNumThreads(1)
 _local = threading.local()
@@ -44,30 +47,6 @@ def summarize(rows, selected):
     return groups
 
 
-def completed(path):
-    """Recover a JSONL file after interruption, retaining only complete valid records."""
-    rows = []
-    if not path.exists():
-        return rows
-    with path.open('rb+') as stream:
-        while True:
-            start = stream.tell()
-            line = stream.readline()
-            if not line:
-                break
-            if not line.endswith(b'\n'):
-                stream.truncate(start)
-                break
-            try:
-                rows.append(json.loads(line))
-            except (ValueError, UnicodeError) as exc:
-                raise ValueError(f'Invalid completed record at byte {start} in {path}') from exc
-    ids = [r['id'] for r in rows]
-    if len(ids) != len(set(ids)):
-        raise ValueError('Duplicate image IDs in existing run')
-    return rows
-
-
 def make_detector(args):
     if args.backend == 'opencv':
         return OpenCVDetector(args.model, (args.size, args.size), args.score, 0.3)
@@ -86,9 +65,11 @@ def run_one(item, args):
         if not hasattr(_local, 'archive'):
             _local.archive = zipfile.ZipFile(args.zip)
         data = _local.archive.read(source)
-        image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
     else:
-        image = cv2.imread(str(source))
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != args.image_hashes[image_id]:
+            raise ValueError(f'Image changed after fingerprinting: {image_id}')
+    image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError(f'Could not decode image: {image_id}')
     start = time.perf_counter()
@@ -109,43 +90,55 @@ def main(argv=None):
     parser.add_argument('--name', required=True, help='Unique output name per dataset/model/backend/size')
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--zip', type=Path, default=ROOT / 'data/wider/WIDER_val.zip')
+    parser.add_argument('--annotations', type=Path, help='WIDER evaluation archive used by the AP scorer')
     parser.add_argument('--selected', type=Path, default=ROOT / 'data/oi/selected.json')
     parser.add_argument('--images', type=Path, default=ROOT / 'data/oi/images')
-    parser.add_argument('--runs', type=Path, default=ROOT / 'runs')
+    parser.add_argument('--runs', type=Path, default=ROOT / 'runs/repro')
     args = parser.parse_args(argv)
     if args.size <= 0 or args.workers <= 0 or Path(args.name).name != args.name or args.name in ('.', '..'):
         parser.error('Size and workers must be positive and name must be a plain filename')
+    if args.annotations is not None and args.dataset != 'wider':
+        parser.error('--annotations applies only to WIDER')
     args.score = 0.02 if args.dataset == 'wider' else 0.9
     if args.dataset == 'wider':
         with zipfile.ZipFile(args.zip) as archive:
             names = [n for n in archive.namelist() if n.lower().endswith(('.jpg', '.jpeg'))]
         items = [('/'.join(n.split('/')[-2:]), n) for n in names]
         selected = None
-        source = str(args.zip.resolve())
+        labels = None
     else:
-        selected = json.loads(args.selected.read_text(encoding='utf-8'))
-        items = [(entry['id'], args.images / (entry['id'] + '.jpg')) for entry in selected if entry['split'] == 'eval']
-        source = hashlib.sha256(args.selected.read_bytes()).hexdigest()
+        labels = args.selected.read_bytes()
+        selected = json.loads(labels)
+        items = []
+        for entry in selected:
+            if entry['split'] != 'eval':
+                continue
+            image_id = entry['id']
+            if not isinstance(image_id, str) or not re.fullmatch('[A-Za-z0-9_-]+', image_id):
+                raise ValueError('Invalid Open Images ID')
+            items.append((image_id, args.images / (image_id + '.jpg')))
+    if not items:
+        raise ValueError('No evaluation images')
     if len({x[0] for x in items}) != len(items):
         raise ValueError('Duplicate image IDs in dataset')
+    config = manifest(args, items, labels)
     args.runs.mkdir(parents=True, exist_ok=True)
     output = args.runs / (args.name + '.jsonl')
-    metadata = args.runs / (args.name + '.meta.json')
-    config = {'dataset': args.dataset, 'model': str(args.model.resolve()), 'model_sha256': hashlib.file_digest(args.model.open('rb'), 'sha256').hexdigest(), 'backend': args.backend, 'size': args.size, 'score': args.score, 'nms': 0.3, 'source': source}
-    if metadata.exists():
-        if json.loads(metadata.read_text(encoding='utf-8')) != config:
-            raise ValueError('Existing run configuration does not match; choose a new name')
-    elif output.exists() and output.stat().st_size:
-        raise ValueError('Existing output lacks run metadata; choose a new name')
-    else:
-        metadata.write_text(json.dumps(config, indent=2), encoding='utf-8')
-    rows = completed(output)
-    done = {row['id'] for row in rows}
-    if not done.issubset({item[0] for item in items}):
-        raise ValueError('Existing output contains IDs outside dataset')
-    pending = (item for item in items if item[0] not in done)
+    expected = {image_id for image_id, _ in items}
+    with predictions(output, config, expected) as run:
+        evaluate(args, items, run)
+        if selected is not None:
+            summary = {'iou_threshold': config['iou_threshold'], 'processed': len(run.rows),
+                       'expected': len(items), 'groups': summarize(run.rows, selected)}
+            atomic_json(output.with_suffix('.summary.json'), summary)
+            print(json.dumps(summary, indent=2))
+        print(f'Completed {len(run.rows)}/{len(items)}: {output}')
+
+
+def evaluate(args, items, run):
+    pending = (item for item in items if item[0] not in run.seen)
     # Bounded submissions avoid loading all decoded images or futures at once.
-    with output.open('a', encoding='utf-8', newline='\n') as out, concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         active = set()
         for _ in range(args.workers * 2):
             item = next(pending, None)
@@ -154,22 +147,12 @@ def main(argv=None):
         while active:
             finished, active = concurrent.futures.wait(active, return_when=concurrent.futures.FIRST_COMPLETED)
             for future in finished:
-                row = future.result()
-                out.write(json.dumps(row, separators=(',', ':')) + '\n')
-                out.flush()
-                rows.append(row)
+                run.append(future.result())
                 item = next(pending, None)
                 if item is not None:
                     active.add(pool.submit(run_one, item, args))
-            if len(rows) % 100 == 0:
-                print(f'{len(rows)}/{len(items)}', flush=True)
-    if selected is not None:
-        summary = {'iou_threshold': 0.5, 'processed': len(rows), 'expected': len(items), 'groups': summarize(rows, selected)}
-        summary_path = args.runs / (args.name + '.summary.json')
-        summary_path.write_text(json.dumps(summary, indent=2), encoding='utf-8')
-        print(json.dumps(summary, indent=2))
-    print(f'Completed {len(rows)}/{len(items)}: {output}')
-
+            if len(run.rows) % 100 == 0:
+                print(f'{len(run.rows)}/{len(items)}', flush=True)
 
 if __name__ == '__main__':
     main()

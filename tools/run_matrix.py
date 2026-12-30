@@ -27,9 +27,12 @@ def commands(runs, workers):
         for size in SIZES:
             for dataset in ('wider', 'oi'):
                 name = f'{dataset}-{model}-{size}'
-                yield 'evaluate', [sys.executable, str(ROOT / 'tools/evaluate_public.py'), dataset,
+                command = [sys.executable, str(ROOT / 'tools/evaluate_public.py'), dataset,
                     '--model', str(ROOT / 'models' / filename), '--backend', backend,
                     '--size', str(size), '--name', name, '--workers', str(workers), '--runs', str(runs)]
+                if dataset == 'wider':
+                    command.extend(['--annotations', str(ROOT / 'data/wider/eval_tools.zip')])
+                yield 'evaluate', command
                 if dataset == 'wider':
                     yield 'ap', [sys.executable, str(ROOT / 'datasets/wider.py'), str(runs / (name + '.jsonl')),
                         '--data-dir', str(ROOT / 'data/wider')]
@@ -68,7 +71,7 @@ def execute(runs, workers, dry_run=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--runs', type=Path, default=ROOT / 'runs')
+    parser.add_argument('--runs', type=Path, default=ROOT / 'runs/repro')
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args(argv)
