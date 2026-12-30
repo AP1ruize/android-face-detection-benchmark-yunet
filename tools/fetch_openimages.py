@@ -13,6 +13,7 @@ import re
 import shutil
 import sys
 import threading
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -31,6 +32,34 @@ def save_json(path, value):
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
+
+
+def check_existing(path, value, label):
+    if path.exists() and json.loads(path.read_text(encoding="utf-8")) != value:
+        raise ValueError(f"Existing {label} differs; use a new location: {path}")
+
+
+def establish_json(path, value, label):
+    """Create immutable records without replacing an established record."""
+    check_existing(path, value, label)
+    if path.exists():
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                         dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(value, stream, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            check_existing(path, value, label)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def valid_jpeg(path):
@@ -65,6 +94,8 @@ def download(row, args, budget):
         return image_id, None
     if dest.exists():
         return image_id, f'existing invalid file preserved: {dest}'
+    if getattr(args, 'offline', False):
+        return image_id, f'missing image in offline mode: {dest}'
     url = URL.format(image_id)
     error = None
     for attempt in range(args.retries + 1):
@@ -107,6 +138,7 @@ def main(argv=None):
     parser.add_argument('--selected', type=Path, default=ROOT / 'data/oi/selected.json')
     parser.add_argument('--fingerprints', type=Path, default=ROOT / 'data/oi/calibration-fingerprints.json')
     parser.add_argument('--ledger', type=Path, default=ROOT / 'data/oi/download-ledger.json')
+    parser.add_argument('--offline', action='store_true', help='validate cached images only; never access the network')
     parser.add_argument('--budget-bytes', type=int, default=850000000)
     parser.add_argument('--workers', type=int, default=16)
     parser.add_argument('--retries', type=int, default=2)
@@ -126,9 +158,13 @@ def main(argv=None):
         ids.append(image_id)
     if len(ids) != len(set(ids)):
         raise ValueError('Manifest has duplicate IDs')
+    check_existing(args.selected, rows, 'selection')
     args.images.mkdir(parents=True, exist_ok=True)
-    args.ledger.parent.mkdir(parents=True, exist_ok=True)
-    budget = Budget(args.ledger, args.budget_bytes)
+    if args.offline:
+        budget = None
+    else:
+        args.ledger.parent.mkdir(parents=True, exist_ok=True)
+        budget = Budget(args.ledger, args.budget_bytes)
     failures = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = [pool.submit(download, row, args, budget) for row in rows]
@@ -138,7 +174,8 @@ def main(argv=None):
                 failures.append((image_id, error))
                 print(f'{image_id}: {error}', file=sys.stderr)
             if index % 100 == 0 or index == len(rows):
-                print(f'{index}/{len(rows)} checked, {budget.state["reserved_bytes"]} bytes reserved', flush=True)
+                reserved = budget.state["reserved_bytes"] if budget else 0
+                print(f'{index}/{len(rows)} checked, {reserved} bytes reserved', flush=True)
     if failures:
         print(f'Incomplete: {len(failures)} failed; selected.json was not updated.', file=sys.stderr)
         return 1
@@ -153,6 +190,8 @@ def main(argv=None):
         if old and old['split'] != row['split']:
             raise ValueError(f'Identical JPEG across splits: {old["id"]}, {row["id"]}')
         hashes[digest] = row
+    fingerprints = fingerprint(rows, args.images)
+    check_existing(args.fingerprints, fingerprints, 'fingerprint manifest')
     args.calibration.mkdir(parents=True, exist_ok=True)
     expected_calibration = {row['id'] + '.jpg' for row in rows if row['split'] == 'calibration'}
     extra = [p.name for p in args.calibration.iterdir() if p.is_file() and p.suffix.lower() in EXTENSIONS and p.name not in expected_calibration]
@@ -171,12 +210,10 @@ def main(argv=None):
                     os.replace(tmp, dest)
                 finally:
                     tmp.unlink(missing_ok=True)
-    args.selected.parent.mkdir(parents=True, exist_ok=True)
-    fingerprints = fingerprint(rows, args.images)
-    args.fingerprints.parent.mkdir(parents=True, exist_ok=True)
-    save_json(args.fingerprints, fingerprints)
-    save_json(args.selected, rows)
-    print(f'Complete: {len(rows)} images, {budget.state["reserved_bytes"]} body bytes reserved; {args.selected}')
+    establish_json(args.fingerprints, fingerprints, 'fingerprint manifest')
+    establish_json(args.selected, rows, 'selection')
+    reserved = budget.state["reserved_bytes"] if budget else 0
+    print(f'Complete: {len(rows)} images, {reserved} body bytes reserved; {args.selected}')
     return 0
 
 
