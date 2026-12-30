@@ -2,11 +2,11 @@
 
 The model is OpenCV Zoo's YuNet 2023mar face detector, not a model trained or fine-tuned by this project. The download script pins the OpenCV-maintained repository revision and checks the upstream Git LFS SHA-256. Source and license: https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
 
-Create a Python environment and install `requirements.txt`, then:
+Create a Python environment and install `requirements-dev.txt` for the benchmark and tests. Choose fresh output paths for conversion and quantization. Reuse existing verified models by skipping the corresponding preparation steps.
 
 ```powershell
 python tools/download_model.py models/yunet.onnx
-python -m unittest discover -s python -p "test_*.py"
+python -m pytest -q python tools tests
 python tools/prepare_model.py dynamic models/yunet.onnx models/yunet-dynamic.onnx
 python tools/prepare_model.py fp16 models/yunet-dynamic.onnx models/yunet-fp16.onnx
 python tools/quantize_static.py models/yunet-dynamic.onnx models/yunet-qdq-int8.onnx --calibration-dir PATH_TO_IMAGES --width 320 --height 320

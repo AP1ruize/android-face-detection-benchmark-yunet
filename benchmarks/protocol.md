@@ -5,12 +5,16 @@
 Use Python 3.11 or newer. For the recorded Windows x64 CPU environment, use CPython 3.13.3 and `python -m pip install -r requirements-benchmark.lock`. The lock pins direct and transitive runtime versions. It does not pin platform-specific wheel hashes. For other compatible environments, install `requirements.txt`. Then follow the [desktop guide](../docs/desktop.md) for FP32 and FP16, then follow the [dataset guide](../datasets/README.md) for WIDER validation and Open Images calibration. Use the official 2023mar checkpoint. Never use the earlier noise-calibrated smoke model for this comparison.
 
 ```sh
-python tools/run_matrix.py --runs runs --workers 6 --dry-run
-python tools/run_matrix.py --runs runs --workers 6
-python tools/plot_public.py --runs runs --output runs/public-comparison.svg
+python tools/run_matrix.py --runs runs/repro --workers 6 --dry-run
+python tools/run_matrix.py --runs runs/repro --workers 6
+python tools/plot_public.py --runs runs/repro --output runs/repro/public-comparison.svg
 ```
 
-Run from the repository root. Use a fresh output directory when changing the code, runtime or any local images. For an interrupted experiment, rerun the identical command with the same paths to resume. Keep per-image predictions and model files local. The runner checks the WIDER image archive, computes AP, and writes public-tables.md only after all 32 configurations pass summary checks.
+Run from the repository root. To resume an interrupted experiment, rerun the identical command at the same Git revision. Keep the prediction JSONL, `.meta.json` and `.checkpoint.json` together. The evaluator checks the model, input data, settings, runtime, evaluation source files and committed prediction prefix before appending. A new commit, even a documentation change, changes the recorded revision.
+
+Use a fresh `--runs` directory for changed inputs or environments and for runs predating these records. Preserve the original files for comparison. If a check fails, investigate the mismatch before restarting. Do not copy checkpoint files between runs.
+
+ Keep per-image predictions and model files local. The runner checks the WIDER image archive, computes AP, and writes public-tables.md only after all 32 configurations pass summary checks.
 
 ## Models and images
 

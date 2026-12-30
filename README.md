@@ -31,14 +31,14 @@ Input tensor hashes matched across all four ORT runs. Inference time also varied
 Use a Python 3.11+ virtual environment. From the repository root, run these commands to benchmark one generated image without a camera or dataset.
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python tools/download_model.py models/yunet.onnx
 python tools/prepare_model.py dynamic models/yunet.onnx models/yunet-dynamic.onnx
 python python/benchmark.py --runtime ort --model models/yunet-dynamic.onnx
-python -m unittest discover -s python
-python -m unittest discover -s tools
-python -m unittest discover -s tests
+python -m pytest -q python tools tests
 ```
+
+For runtime dependencies alone, use `requirements.txt`. To reproduce the recorded Windows CPU environment, see the [pinned versions and evaluation protocol](benchmarks/protocol.md). On repeat runs, reuse verified model files or choose fresh output paths.
 
 The original 2023mar graph declares 640 × 640 input. Use the dynamic graph for the 320 × 320 ONNX Runtime benchmark.
 
@@ -69,7 +69,7 @@ On a separate Open Images V7 sample, the 640 FP32 detector matched 307 of 845 re
 
 ## Data policy
 
-Keep model files, calibration images, device logs and raw measurements local. Use only inputs you have permission to process. Synthetic inputs can exercise the pipeline but cannot establish detection quality.
+Review the [publication safeguards](docs/publication.md) before sharing results. Keep model files, calibration images, device logs and raw measurements local. Use only inputs you have permission to process. Synthetic inputs can exercise the pipeline but cannot establish detection quality.
 
 ## Attribution
 
