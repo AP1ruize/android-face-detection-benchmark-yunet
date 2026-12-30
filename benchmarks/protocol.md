@@ -2,7 +2,7 @@
 
 ## Reproduce the matrix
 
-Use Python 3.11 or newer. Install requirements.txt, follow the [desktop guide](../docs/desktop.md) for FP32 and FP16, then follow the [dataset guide](../datasets/README.md) for WIDER validation and Open Images calibration. Use the official 2023mar checkpoint. Never use the earlier noise-calibrated smoke model for this comparison.
+Use Python 3.11 or newer. For the recorded Windows x64 CPU environment, use CPython 3.13.3 and `python -m pip install -r requirements-benchmark.lock`. The lock pins direct and transitive runtime versions. It does not pin platform-specific wheel hashes. For other compatible environments, install `requirements.txt`. Then follow the [desktop guide](../docs/desktop.md) for FP32 and FP16, then follow the [dataset guide](../datasets/README.md) for WIDER validation and Open Images calibration. Use the official 2023mar checkpoint. Never use the earlier noise-calibrated smoke model for this comparison.
 
 ```sh
 python tools/run_matrix.py --runs runs --workers 6 --dry-run

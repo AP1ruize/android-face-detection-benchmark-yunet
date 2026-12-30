@@ -1,0 +1,12 @@
+# CPU benchmark environment: Windows x64, CPython 3.13.3.
+# Runtime dependencies only. Use requirements.txt for compatible ranges.
+flatbuffers==26.12.11
+ml-dtypes==0.7.0
+numpy==2.6.0
+onnx==1.24.0
+onnxconverter-common==1.16.0
+onnxruntime==1.32.0
+opencv-python-headless==4.14.0.94
+packaging==26.4
+protobuf==7.37.1
+scipy==1.17.1
