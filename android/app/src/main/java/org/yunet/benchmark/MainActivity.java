@@ -12,7 +12,9 @@ import ai.onnxruntime.OrtEnvironment;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -45,6 +47,11 @@ public final class MainActivity extends Activity {
     }
 
     private void startRun(Intent intent) {
+        String runId = extra(intent, "run_id", "");
+        if (BuildConfig.LOCAL_SMOKE && !runId.matches("[a-f0-9]{32}")) {
+            status.setText("Launch this local benchmark using tools/run_release.py");
+            return;
+        }
         if (!RUNNING.compareAndSet(false, true)) {
             status.setText("Benchmark already running");
             return;
@@ -52,16 +59,33 @@ public final class MainActivity extends Activity {
         status.setText("Running YuNet benchmark");
         new Thread(() -> {
             try {
-                AtomicFile result = new AtomicFile(new File(getFilesDir(), "result.json"));
+                File directory = BuildConfig.LOCAL_SMOKE ? getExternalFilesDir(null) : getFilesDir();
+                if (directory == null) {
+                    throw new IOException("Benchmark output directory unavailable");
+                }
+                AtomicFile result = new AtomicFile(new File(directory, "result.json"));
                 result.delete();
                 String mode = extra(intent, "mode", "java");
                 JSONObject report;
                 try {
+                    JSONObject inputs = null;
+                    if (BuildConfig.LOCAL_SMOKE) {
+                        inputs = new JSONObject()
+                                .put("input_sha256", copyAsset("input.jpg"))
+                                .put("model_sha256", copyAsset("yunet.onnx"))
+                                .put("input_kind", "file");
+                    }
                     report = benchmark(intent, mode);
+                    if (inputs != null) {
+                        report.put("host_input", inputs);
+                    }
                 } catch (Exception | LinkageError error) {
                     Log.e(TAG, "Benchmark failed", error);
                     report = new JSONObject().put("status", "error").put("mode", mode)
                             .put("error", error.toString());
+                }
+                if (BuildConfig.LOCAL_SMOKE) {
+                    report.put("run_id", runId);
                 }
                 write(result, report);
                 String message = report.optString("error", "Complete. Saved result.json");
@@ -78,6 +102,25 @@ public final class MainActivity extends Activity {
     private static String extra(Intent intent, String key, String fallback) {
         String value = intent.getStringExtra(key);
         return value == null ? fallback : value;
+    }
+
+    private String copyAsset(String name) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream source = getAssets().open(name);
+                FileOutputStream target = new FileOutputStream(new File(getFilesDir(), name))) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = source.read(buffer)) != -1) {
+                target.write(buffer, 0, count);
+                digest.update(buffer, 0, count);
+            }
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte value : digest.digest()) {
+            hex.append(Character.forDigit((value >> 4) & 15, 16));
+            hex.append(Character.forDigit(value & 15, 16));
+        }
+        return hex.toString();
     }
 
     private File inputFile(String name) {
@@ -139,8 +182,8 @@ public final class MainActivity extends Activity {
         if (mode.startsWith("native") && !BuildConfig.WITH_NATIVE) {
             throw new IllegalArgumentException("Build with -PwithNative=true for native mode");
         }
-        String inputName = extra(intent, "input", "synthetic");
-        String modelName = extra(intent, "model", "yunet.onnx");
+        String inputName = BuildConfig.LOCAL_SMOKE ? "input.jpg" : extra(intent, "input", "synthetic");
+        String modelName = BuildConfig.LOCAL_SMOKE ? "yunet.onnx" : extra(intent, "model", "yunet.onnx");
         System.loadLibrary("opencv_java4");
         Core.setNumThreads(1);
         OrtEnvironment.getEnvironment();

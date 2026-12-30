@@ -4,6 +4,24 @@ plugins {
 
 def withNative = providers.gradleProperty('withNative').map { it.toBoolean() }.getOrElse(false)
 
+def smokeAssets = providers.gradleProperty('smokeAssetDir').orNull
+def smokeDir = smokeAssets == null ? null : rootProject.file(smokeAssets).canonicalFile
+if (smokeDir != null) {
+    // Keep the local APK and its intermediates separate from ordinary builds.
+    layout.buildDirectory.set(layout.projectDirectory.dir('build/localtest'))
+    def dataRoot = rootProject.file('../data').canonicalFile.toPath()
+    def expected = ['input.jpg', 'yunet.onnx']
+    if (!smokeDir.toPath().startsWith(dataRoot) || !smokeDir.isDirectory() ||
+            smokeDir.list().toList().sort() != expected ||
+            !expected.every { name ->
+                def asset = new File(smokeDir, name)
+                asset.isFile() && asset.canonicalFile.parentFile == smokeDir &&
+                        asset.length() > 0 && asset.length() <= 32 * 1024 * 1024
+            }) {
+        throw new GradleException('smokeAssetDir must be a folder under data/ containing only input.jpg and yunet.onnx')
+    }
+}
+
 android {
     namespace 'org.yunet.benchmark'
     compileSdk 34
@@ -18,12 +36,22 @@ android {
             abiFilters 'arm64-v8a'
         }
         buildConfigField 'boolean', 'WITH_NATIVE', withNative.toString()
+        buildConfigField 'boolean', 'LOCAL_SMOKE', 'false'
         if (withNative) {
             externalNativeBuild {
                 cmake {
                     arguments '-DANDROID_STL=c++_shared'
                 }
             }
+        }
+    }
+
+    if (smokeDir != null) {
+        sourceSets.release.assets.setSrcDirs([smokeDir])
+        buildTypes.release {
+            applicationIdSuffix '.localtest'
+            signingConfig signingConfigs.debug
+            buildConfigField 'boolean', 'LOCAL_SMOKE', 'true'
         }
     }
 
