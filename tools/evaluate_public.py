@@ -15,31 +15,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'python'))
 from inference import OpenCVDetector, ORTDetector
+from metrics import match as counts
 
 cv2.setNumThreads(1)
 _local = threading.local()
-
-
-def iou(a, b):
-    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
-    x2, y2 = min(a[0] + a[2], b[0] + b[2]), min(a[1] + a[3], b[1] + b[3])
-    intersection = max(0, x2 - x1) * max(0, y2 - y1)
-    union = max(0, a[2]) * max(0, a[3]) + max(0, b[2]) * max(0, b[3]) - intersection
-    return intersection / union if union else 0.0
-
-
-def counts(predictions, truth, threshold=0.5):
-    """Confidence-ordered one-to-one matching, with unmatched detections false positives."""
-    remaining = set(range(len(truth)))
-    tp = 0
-    for pred in sorted(predictions, key=lambda x: x[4], reverse=True):
-        if not remaining:
-            break
-        best = max(remaining, key=lambda index: iou(pred, truth[index]))
-        if iou(pred, truth[best]) >= threshold:
-            remaining.remove(best)
-            tp += 1
-    return tp, len(predictions) - tp, len(truth) - tp
 
 
 def summarize(rows, selected):

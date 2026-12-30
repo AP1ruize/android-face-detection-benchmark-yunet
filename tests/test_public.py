@@ -27,6 +27,12 @@ class EvaluationTests(unittest.TestCase):
                 e.make_detector(args)
 
     def test_matching_is_one_to_one_and_confidence_ordered(self):
+        from metrics import match
+
+        self.assertIs(e.counts, match)
+        predictions = [[3, 0, 10, 10, .2], [0, 0, 10, 10, .9]]
+        truth = [[0, 0, 10, 10], [6, 0, 10, 10]]
+        self.assertEqual(e.counts(predictions, truth), (2, 0, 0))
         truth = [[0, 0, 10, 10]]
         predictions = [[0, 0, 10, 10, .9], [0, 0, 10, 10, .8], [20, 20, 2, 2, .7]]
         self.assertEqual(e.counts(predictions, truth), (1, 2, 0))
