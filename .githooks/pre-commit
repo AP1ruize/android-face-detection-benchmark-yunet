@@ -1,0 +1,12 @@
+#!/bin/sh
+# Opt-in hook; inspect the exact staged blobs.
+if command -v py >/dev/null 2>&1; then
+    exec py -3 tools/check_publication.py
+elif command -v python3 >/dev/null 2>&1; then
+    exec python3 tools/check_publication.py
+elif command -v python >/dev/null 2>&1; then
+    exec python tools/check_publication.py
+else
+    echo 'Publication check requires Python 3.' >&2
+    exit 1
+fi

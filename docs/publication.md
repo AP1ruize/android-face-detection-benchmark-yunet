@@ -1,0 +1,7 @@
+# Publication review
+
+Before making the repository public, inspect the complete current tree and Git history, author metadata, results, images, dataset terms, model provenance, and any information that could identify a person or a private project. Confirm that the aggregate results and claims are supported. The automated check is a precaution, not proof of privacy, license compliance, or permission to publish.
+
+Run `python tools/check_publication.py --all` from the repository root. It checks Git index blobs for all tracked entries, including staged changes. Without `--all`, it checks added, copied, modified, renamed and type-changed staged entries. It does not inspect untracked files, unstaged changes, deleted history, Git metadata, remote branches or external artifacts. It detects selected filename and content patterns; it can miss secrets, personal data, disguised binaries and other unsafe material, and can flag harmless examples. Review findings rather than bypassing them blindly. Ignoring a file does not remove it from the index or history.
+
+Optionally enable the repository hook with `git config --local core.hooksPath .githooks` after reviewing any existing hooks configuration. This changes local Git configuration and does not install automatically. The hook requires Python 3 and checks staged blobs. To disable it, restore your previous `core.hooksPath` setting. The bundled Gradle wrapper JAR is the sole binary exception and is accepted only at its exact path with its pinned SHA-256; updating it requires review and an explicit digest update.
