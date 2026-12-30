@@ -5,11 +5,14 @@ Use --require-complete to reject a partial matrix before writing the report.
 """
 import argparse
 import json
+import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'python'))
+from benchmark_defaults import IOU_THRESHOLD, MATRIX_SIZES as SIZES
+
 MODELS = ("cv", "fp32", "fp16", "int8")
-SIZES = (320, 384, 480, 640)
 WIDER_FACES = {"easy": 7211, "medium": 13319, "hard": 31958}
 POSITIVE = {"ordinary": 250, "groups": 150, "small": 100}
 NEGATIVE = ("animal", "buildings", "vehicles", "nature", "other", "other_verified")
@@ -40,8 +43,8 @@ def read_wider(data):
 def read_oi(data):
     if count(data, "processed") != OI_IMAGES or count(data, "expected") != OI_IMAGES:
         raise ValueError("expected all 1,300 Open Images evaluation images")
-    if data["iou_threshold"] != 0.5:
-        raise ValueError("expected IoU 0.5")
+    if data["iou_threshold"] != IOU_THRESHOLD:
+        raise ValueError(f"expected IoU {IOU_THRESHOLD}")
     groups = data["groups"]
     if not isinstance(groups, dict) or set(groups) - set(POSITIVE) - set(NEGATIVE):
         raise ValueError("unexpected Open Images group")
@@ -123,7 +126,7 @@ def render(wider, oi, missing):
 
     sections.append("## Open Images V7 validation\n\n"
                     "1,300 images (500 positive and 800 verified negative). "
-                    "Box matching uses IoU 0.5. Overall precision includes false positives "
+                    f"Box matching uses IoU {IOU_THRESHOLD}. Overall precision includes false positives "
                     "on both positive and negative images.")
     overall, recalls, alarms = [], [], []
     for config, groups in oi.items():

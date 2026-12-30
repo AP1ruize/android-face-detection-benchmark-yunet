@@ -16,6 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'python'))
 sys.path.insert(0, str(ROOT / 'tools'))
+from benchmark_defaults import INPUT_SIZE, NMS_THRESHOLD, SCORE_THRESHOLD, WIDER_SCORE_THRESHOLD
 from inference import OpenCVDetector, ORTDetector
 from metrics import match as counts
 from run_manifest import atomic_json, manifest, predictions
@@ -49,12 +50,12 @@ def summarize(rows, selected):
 
 def make_detector(args):
     if args.backend == 'opencv':
-        return OpenCVDetector(args.model, (args.size, args.size), args.score, 0.3)
+        return OpenCVDetector(args.model, (args.size, args.size), args.score, NMS_THRESHOLD)
     import onnxruntime as ort
     options = ort.SessionOptions()
     options.intra_op_num_threads = 1
     options.inter_op_num_threads = 1
-    return ORTDetector(args.model, (args.size, args.size), args.score, 0.3, session_options=options)
+    return ORTDetector(args.model, (args.size, args.size), args.score, NMS_THRESHOLD, session_options=options)
 
 
 def run_one(item, args):
@@ -86,7 +87,7 @@ def main(argv=None):
     parser.add_argument('dataset', choices=['wider', 'oi'])
     parser.add_argument('--model', required=True, type=Path)
     parser.add_argument('--backend', required=True, choices=['opencv', 'ort'])
-    parser.add_argument('--size', type=int, default=320)
+    parser.add_argument('--size', type=int, default=INPUT_SIZE)
     parser.add_argument('--name', required=True, help='Unique output name per dataset/model/backend/size')
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--zip', type=Path, default=ROOT / 'data/wider/WIDER_val.zip')
@@ -99,7 +100,7 @@ def main(argv=None):
         parser.error('Size and workers must be positive and name must be a plain filename')
     if args.annotations is not None and args.dataset != 'wider':
         parser.error('--annotations applies only to WIDER')
-    args.score = 0.02 if args.dataset == 'wider' else 0.9
+    args.score = WIDER_SCORE_THRESHOLD if args.dataset == 'wider' else SCORE_THRESHOLD
     if args.dataset == 'wider':
         with zipfile.ZipFile(args.zip) as archive:
             names = [n for n in archive.namelist() if n.lower().endswith(('.jpg', '.jpeg'))]

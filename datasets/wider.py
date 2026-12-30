@@ -5,11 +5,15 @@ Run from the repository root: python datasets/wider.py runs/model.jsonl
 """
 import argparse
 import json
+import sys
 from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'python'))
+from benchmark_defaults import IOU_THRESHOLD
 
 
 DIFFICULTIES = ("easy", "medium", "hard")
@@ -86,7 +90,7 @@ def match_faces(detections, ground_truth, keep):
         union = gt_area + np.prod(end - start + 1) - intersection
         overlap = intersection / union
         best = overlap.argmax()
-        if overlap[best] >= 0.5:
+        if overlap[best] >= IOU_THRESHOLD:
             # The best overlap wins even when that face is excluded or already matched.
             proposals[index] = keep[best]
             if not matched[best]:

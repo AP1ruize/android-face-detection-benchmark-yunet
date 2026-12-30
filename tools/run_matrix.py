@@ -9,10 +9,12 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'python'))
+from benchmark_defaults import MATRIX_SIZES as SIZES
+
 WIDER_SHA256 = 'f9efbd09f28c5d2d884be8c0eaef3967158c866a593fc36ab0413e4b2a58a17a'
 MODELS = (('cv', 'yunet.onnx', 'opencv'), ('fp32', 'yunet-dynamic.onnx', 'ort'),
           ('fp16', 'yunet-fp16.onnx', 'ort'), ('int8', 'oi-int8.onnx', 'ort'))
-SIZES = (320, 384, 480, 640)
 
 
 def check_wider(path):

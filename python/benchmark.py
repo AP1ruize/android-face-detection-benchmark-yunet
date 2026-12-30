@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 import cv2
 import numpy as np
+from benchmark_defaults import INPUT_SIZE, IOU_THRESHOLD, NMS_THRESHOLD, SCORE_THRESHOLD
 from inference import OpenCVDetector, ORTDetector
 from metrics import match
 
@@ -17,11 +18,11 @@ def main():
     p.add_argument("--runtime", choices=["opencv", "ort"], required=True)
     p.add_argument("--images", type=Path, help="directory of PNG/JPEG/BMP images")
     p.add_argument("--annotations", type=Path, help="JSON mapping image filenames to xywh box arrays")
-    p.add_argument("--width", type=int, default=320)
-    p.add_argument("--height", type=int, default=320)
-    p.add_argument("--score", type=float, default=0.9)
-    p.add_argument("--nms", type=float, default=0.3)
-    p.add_argument("--iou", type=float, default=0.5)
+    p.add_argument("--width", type=int, default=INPUT_SIZE)
+    p.add_argument("--height", type=int, default=INPUT_SIZE)
+    p.add_argument("--score", type=float, default=SCORE_THRESHOLD)
+    p.add_argument("--nms", type=float, default=NMS_THRESHOLD)
+    p.add_argument("--iou", type=float, default=IOU_THRESHOLD)
     p.add_argument("--warmup", type=int, default=5)
     p.add_argument("--rounds", type=int, default=20)
     args = p.parse_args()

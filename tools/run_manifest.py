@@ -7,15 +7,20 @@ import os
 from pathlib import Path
 import platform
 import subprocess
+import sys
 import tempfile
 
 import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'python'))
+from benchmark_defaults import IOU_THRESHOLD, NMS_THRESHOLD
+
 SOURCES = (
     'tools/evaluate_public.py', 'tools/run_manifest.py', 'tools/run_matrix.py',
     'tools/summarize_public.py', 'python/inference.py', 'python/metrics.py',
+    'python/benchmark_defaults.py',
     'datasets/wider.py', 'requirements.txt',
 )
 
@@ -80,7 +85,7 @@ def manifest(args, items, labels):
     return {
         'schema': 2, 'dataset': args.dataset, 'expected': len(items), 'data': data,
         'model_sha256': digest(args.model), 'backend': args.backend, 'size': args.size,
-        'score': args.score, 'nms': 0.3, 'iou_threshold': 0.5, 'workers': args.workers,
+        'score': args.score, 'nms': NMS_THRESHOLD, 'iou_threshold': IOU_THRESHOLD, 'workers': args.workers,
         'environment': environment(args.backend, args.dataset),
         'source': {'git': git_version(), 'sha256': {name: digest(ROOT / name) for name in SOURCES}},
     }

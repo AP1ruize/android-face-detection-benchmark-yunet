@@ -3,8 +3,15 @@ import math
 import cv2
 import numpy as np
 
+if __package__:
+    from .benchmark_defaults import INPUT_SIZE, NMS_THRESHOLD, SCORE_THRESHOLD, STRIDES
+else:
+    from benchmark_defaults import INPUT_SIZE, NMS_THRESHOLD, SCORE_THRESHOLD, STRIDES
+
+
 class OpenCVDetector:
-    def __init__(self, model, size=(320, 320), score=0.9, nms=0.3):
+    def __init__(self, model, size=(INPUT_SIZE, INPUT_SIZE),
+                 score=SCORE_THRESHOLD, nms=NMS_THRESHOLD):
         self.size = size
         self.detector = cv2.FaceDetectorYN.create(str(model), "", size, score, nms, 5000)
 
@@ -17,10 +24,10 @@ class OpenCVDetector:
         return [[float(f[0] * w / self.size[0]), float(f[1] * h / self.size[1]),
                  float(f[2] * w / self.size[0]), float(f[3] * h / self.size[1]), float(f[14])] for f in faces]
 
-def decode(outputs, width, height, score_threshold=0.9, nms_threshold=0.3):
+def decode(outputs, width, height, score_threshold=SCORE_THRESHOLD, nms_threshold=NMS_THRESHOLD):
     """Decode OpenCV Zoo 2023mar cls/obj/bbox heads. Coordinates are xywh."""
     boxes, scores = [], []
-    for stride in (8, 16, 32):
+    for stride in STRIDES:
         cls = np.asarray(outputs[f"cls_{stride}"]).reshape(-1)
         obj = np.asarray(outputs[f"obj_{stride}"]).reshape(-1)
         bbox = np.asarray(outputs[f"bbox_{stride}"]).reshape(-1, 4)
@@ -42,7 +49,8 @@ def decode(outputs, width, height, score_threshold=0.9, nms_threshold=0.3):
     return [boxes[int(i)] + [scores[int(i)]] for i in np.asarray(indices).reshape(-1)]
 
 class ORTDetector:
-    def __init__(self, model, size=(320, 320), score=0.9, nms=0.3, *, session_options=None):
+    def __init__(self, model, size=(INPUT_SIZE, INPUT_SIZE),
+                 score=SCORE_THRESHOLD, nms=NMS_THRESHOLD, *, session_options=None):
         import onnxruntime as ort
         self.size, self.score, self.nms = size, score, nms
         self.session = ort.InferenceSession(
