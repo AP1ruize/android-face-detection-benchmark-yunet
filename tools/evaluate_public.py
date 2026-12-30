@@ -92,20 +92,11 @@ def completed(path):
 def make_detector(args):
     if args.backend == 'opencv':
         return OpenCVDetector(args.model, (args.size, args.size), args.score, 0.3)
-    # Configure ORT before constructing the existing detector; each worker has one session.
     import onnxruntime as ort
-    detector = ORTDetector.__new__(ORTDetector)
-    detector.size, detector.score, detector.nms = (args.size, args.size), args.score, 0.3
-    opts = ort.SessionOptions()
-    opts.intra_op_num_threads = 1
-    opts.inter_op_num_threads = 1
-    detector.session = ort.InferenceSession(str(args.model), sess_options=opts, providers=['CPUExecutionProvider'])
-    detector.input = detector.session.get_inputs()[0]
-    shape = detector.input.shape
-    if len(shape) != 4 or any(isinstance(shape[i], int) and shape[i] != detector.size[3-i] for i in (2, 3)):
-        raise ValueError(f'Model input {shape} does not match requested size {args.size}')
-    detector.dtype = np.float16 if detector.input.type == 'tensor(float16)' else np.float32
-    return detector
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 1
+    options.inter_op_num_threads = 1
+    return ORTDetector(args.model, (args.size, args.size), args.score, 0.3, session_options=options)
 
 
 def run_one(item, args):

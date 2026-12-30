@@ -42,10 +42,12 @@ def decode(outputs, width, height, score_threshold=0.9, nms_threshold=0.3):
     return [boxes[int(i)] + [scores[int(i)]] for i in np.asarray(indices).reshape(-1)]
 
 class ORTDetector:
-    def __init__(self, model, size=(320, 320), score=0.9, nms=0.3):
+    def __init__(self, model, size=(320, 320), score=0.9, nms=0.3, *, session_options=None):
         import onnxruntime as ort
         self.size, self.score, self.nms = size, score, nms
-        self.session = ort.InferenceSession(str(model), providers=["CPUExecutionProvider"])
+        self.session = ort.InferenceSession(
+            str(model), sess_options=session_options, providers=["CPUExecutionProvider"]
+        )
         self.input = self.session.get_inputs()[0]
         shape = self.input.shape
         if len(shape) != 4:
